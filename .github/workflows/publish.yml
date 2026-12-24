@@ -2,7 +2,7 @@ name: Publish image
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
     paths: [Dockerfile, entrypoint.sh, ANKI_VERSION, .github/workflows/publish.yml]
   workflow_dispatch:
 
@@ -15,6 +15,7 @@ env:
 
 jobs:
   publish:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
