@@ -1,0 +1,19 @@
+# Example for a host running Traefik (docker provider, cert resolver "letsencrypt").
+# Set ANKI_HOST (e.g. anki.example.com) and SYNC_USER1 (user:password) in the environment.
+services:
+  anki-sync-server:
+    image: ghcr.io/2martensorg/anki-sync-server:latest
+    restart: unless-stopped
+    environment:
+      - SYNC_USER1=${SYNC_USER1}
+    volumes:
+      - anki-data:/anki_data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.anki.rule=Host(`${ANKI_HOST}`)
+      - traefik.http.routers.anki.entrypoints=websecure
+      - traefik.http.routers.anki.tls.certresolver=letsencrypt
+      - traefik.http.services.anki.loadbalancer.server.port=8080
+
+volumes:
+  anki-data:
