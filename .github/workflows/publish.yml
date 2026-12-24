@@ -18,7 +18,13 @@ jobs:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Fetch by branch name: fetching by commit id fails for this repository.
+      - name: Check out
+        run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Read Anki version
         id: v
         run: echo "version=$(tr -d '[:space:]' < ANKI_VERSION)" >> "$GITHUB_OUTPUT"
